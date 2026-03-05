@@ -1,8 +1,3 @@
-"""
-Taller 1 – ETL con PySpark: Online Retail Dataset
-Dataset: https://archive.ics.uci.edu/ml/datasets/Online+Retail
-"""
-
 import os
 import requests
 import pandas as pd
@@ -15,14 +10,13 @@ from pyspark.sql.types import (
 from pyspark.sql.window import Window
 
 
-# ─────────────────────────────────────────────
-# 1. DESCARGA Y CONVERSIÓN DEL DATASET
-# ─────────────────────────────────────────────
+# descargamos todo con request
 URL       = "https://archive.ics.uci.edu/ml/machine-learning-databases/00352/Online%20Retail.xlsx"
 XLSX_FILE = "online_retail.xlsx"
 CSV_FILE  = "online_retail.csv"
 OUTPUT    = "output_results"
 
+# hacemos donde van a ir todos los csv de las pregutnas
 os.makedirs(OUTPUT, exist_ok=True)
 
 if not os.path.exists(CSV_FILE):
@@ -41,21 +35,16 @@ else:
     print("  ✓ Dataset ya existe, omitiendo descarga")
 
 
-# ─────────────────────────────────────────────
-# 2. INICIO DE SPARK
-# ─────────────────────────────────────────────
+# sesion de spark
 spark = (
     SparkSession.builder
-    .appName("Taller ETL - Online Retail")
+    .appName("Taller ETL Online Retail")
     .config("spark.sql.legacy.timeParserPolicy", "LEGACY")
     .getOrCreate()
 )
 spark.sparkContext.setLogLevel("WARN")
 
-
-# ─────────────────────────────────────────────
-# 3. LECTURA DE DATOS
-# ─────────────────────────────────────────────
+# schemas
 schema = StructType([
     StructField("InvoiceNo",   StringType(),  True),
     StructField("StockCode",   StringType(),  True),
@@ -67,6 +56,7 @@ schema = StructType([
     StructField("Country",     StringType(),  True),
 ])
 
+# leemos el csv
 df_raw = (
     spark.read
     .format("csv")
@@ -78,9 +68,7 @@ df_raw = (
 print(f"\nFilas cargadas: {df_raw.count():,}")
 
 
-# ─────────────────────────────────────────────
-# 4. TRANSFORMACIONES Y COLUMNAS DERIVADAS
-# ─────────────────────────────────────────────
+# transfomrar y columnas derivadas
 df = (
     df_raw
     .select("InvoiceNo", "StockCode", "Description",
@@ -104,9 +92,7 @@ df_ventas = df.filter(
 df_devoluciones = df.filter(F.col("Quantity") < 0)
 
 
-# ═════════════════════════════════════════════
-# 5. PREGUNTAS DEL TALLER
-# ═════════════════════════════════════════════
+# preguntas del taller
 
 # P1 – ¿Cuántas facturas únicas hay?
 total_facturas = df.select("InvoiceNo").distinct().count()
